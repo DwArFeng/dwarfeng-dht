@@ -41,6 +41,10 @@ public final class ServiceExceptionHelper {
         map.put(ValueCodecException.class, ServiceExceptionCodes.VALUE_CODEC_FAILED);
         map.put(ValueCodecEncodeException.class, ServiceExceptionCodes.VALUE_CODEC_ENCODE_FAILED);
         map.put(ValueCodecDecodeException.class, ServiceExceptionCodes.VALUE_CODEC_DECODE_FAILED);
+        map.put(DhtQosException.class, ServiceExceptionCodes.DHT_QOS_FAILED);
+        map.put(AmbiguousDhtHandlerException.class, ServiceExceptionCodes.AMBIGUOUS_DHT_HANDLER);
+        map.put(NoDhtHandlerPresentException.class, ServiceExceptionCodes.NO_DHT_HANDLER_PRESENT);
+        map.put(DhtHandlerNotFoundException.class, ServiceExceptionCodes.DHT_QOS_HANDLER_NOT_FOUND);
 
         return map;
     }

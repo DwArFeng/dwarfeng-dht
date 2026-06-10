@@ -27,7 +27,7 @@ public final class DhtHandlerExample {
         ctx.registerShutdownHook();
         ctx.start();
 
-        DhtHandler dhtHandler = ctx.getBean(DhtHandler.class);
+        DhtHandler dhtHandler = ctx.getBean("dhtHandler", DhtHandler.class);
 
         Scanner scanner = new Scanner(System.in);
 

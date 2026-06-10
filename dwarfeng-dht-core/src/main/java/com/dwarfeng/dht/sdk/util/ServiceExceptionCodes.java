@@ -60,6 +60,19 @@ public final class ServiceExceptionCodes {
 
     // endregion
 
+    // region DHT QoS 异常
+
+    public static final ServiceException.Code DHT_QOS_FAILED =
+            new ServiceException.Code(offset(40), "dht qos failed");
+    public static final ServiceException.Code AMBIGUOUS_DHT_HANDLER =
+            new ServiceException.Code(offset(41), "ambiguous dht handler");
+    public static final ServiceException.Code NO_DHT_HANDLER_PRESENT =
+            new ServiceException.Code(offset(42), "no dht handler present");
+    public static final ServiceException.Code DHT_QOS_HANDLER_NOT_FOUND =
+            new ServiceException.Code(offset(43), "dht qos handler not found");
+
+    // endregion
+
     private static int offset(int i) {
         return EXCEPTION_CODE_OFFSET + i;
     }
@@ -95,6 +108,10 @@ public final class ServiceExceptionCodes {
         VALUE_CODEC_FAILED.setCode(offset(30));
         VALUE_CODEC_ENCODE_FAILED.setCode(offset(31));
         VALUE_CODEC_DECODE_FAILED.setCode(offset(32));
+        DHT_QOS_FAILED.setCode(offset(40));
+        AMBIGUOUS_DHT_HANDLER.setCode(offset(41));
+        NO_DHT_HANDLER_PRESENT.setCode(offset(42));
+        DHT_QOS_HANDLER_NOT_FOUND.setCode(offset(43));
     }
 
     private ServiceExceptionCodes() {

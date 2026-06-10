@@ -34,4 +34,53 @@
     <bean id="dhtHandler" class="com.dwarfeng.dht.impl.handler.DhtHandlerImpl">
         <constructor-arg ref="dhtConfig"/>
     </bean>
+
+    <!-- 第二个 DHT 协议处理器，用于多处理器路由测试。 -->
+    <bean id="dhtHandlerB" class="com.dwarfeng.dht.impl.handler.DhtHandlerImpl">
+        <constructor-arg ref="dhtConfig"/>
+    </bean>
+
+    <!-- 单处理器 QoS 路由。 -->
+    <bean id="dhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
+        <constructor-arg>
+            <map>
+                <entry key="dhtHandler" value-ref="dhtHandler"/>
+            </map>
+        </constructor-arg>
+    </bean>
+
+    <!-- 空处理器映射 QoS 路由。 -->
+    <bean id="emptyDhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
+        <constructor-arg>
+            <map/>
+        </constructor-arg>
+    </bean>
+
+    <!-- 多处理器 QoS 路由。 -->
+    <bean id="ambiguousDhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
+        <constructor-arg>
+            <map>
+                <entry key="a" value-ref="dhtHandler"/>
+                <entry key="z" value-ref="dhtHandlerB"/>
+            </map>
+        </constructor-arg>
+    </bean>
+
+    <!-- DHT QoS 服务。 -->
+    <bean id="dhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
+        <constructor-arg ref="dhtQosHandler"/>
+        <constructor-arg ref="mapServiceExceptionMapper"/>
+    </bean>
+
+    <!-- 空处理器映射 QoS 服务。 -->
+    <bean id="emptyDhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
+        <constructor-arg ref="emptyDhtQosHandler"/>
+        <constructor-arg ref="mapServiceExceptionMapper"/>
+    </bean>
+
+    <!-- 多处理器 QoS 服务。 -->
+    <bean id="ambiguousDhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
+        <constructor-arg ref="ambiguousDhtQosHandler"/>
+        <constructor-arg ref="mapServiceExceptionMapper"/>
+    </bean>
 </beans>
