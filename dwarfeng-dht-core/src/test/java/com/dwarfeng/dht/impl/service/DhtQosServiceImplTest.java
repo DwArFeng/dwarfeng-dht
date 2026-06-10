@@ -1,22 +1,21 @@
 package com.dwarfeng.dht.impl.service;
 
+import com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl;
 import com.dwarfeng.dht.sdk.util.ServiceExceptionCodes;
 import com.dwarfeng.dht.stack.bean.dto.GeneralData;
+import com.dwarfeng.dht.stack.handler.DhtHandler;
 import com.dwarfeng.dht.stack.service.DhtQosService;
 import com.dwarfeng.dht.stack.struct.Data;
 import com.dwarfeng.subgrade.stack.exception.ServiceException;
+import com.dwarfeng.subgrade.stack.exception.ServiceExceptionMapper;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * DHT QoS 服务实现测试。
@@ -28,16 +27,17 @@ import java.util.List;
 @ContextConfiguration(locations = "classpath:spring/application-context*.xml")
 public class DhtQosServiceImplTest {
 
+    @SuppressWarnings({"SpringJavaInjectionPointsAutowiringInspection", "RedundantSuppression"})
     @Autowired
     private DhtQosService dhtQosService;
 
+    @SuppressWarnings({"SpringJavaInjectionPointsAutowiringInspection", "RedundantSuppression"})
     @Autowired
-    @Qualifier("emptyDhtQosService")
-    private DhtQosService emptyDhtQosService;
+    private DhtHandler dhtHandler;
 
+    @SuppressWarnings({"SpringJavaInjectionPointsAutowiringInspection", "RedundantSuppression"})
     @Autowired
-    @Qualifier("ambiguousDhtQosService")
-    private DhtQosService ambiguousDhtQosService;
+    private ServiceExceptionMapper sem;
 
     @Test
     public void testListHandlerNames() throws ServiceException {
@@ -59,6 +59,10 @@ public class DhtQosServiceImplTest {
 
     @Test
     public void testNoHandlerPresentMapsToServiceException() {
+        DhtQosService emptyDhtQosService = new DhtQosServiceImpl(
+                new DhtQosHandlerImpl(Collections.emptyMap()), sem
+        );
+
         try {
             emptyDhtQosService.encode(null, new ArrayList<>());
             Assert.fail();
@@ -69,6 +73,10 @@ public class DhtQosServiceImplTest {
 
     @Test
     public void testAmbiguousHandlerMapsToServiceException() {
+        DhtQosService ambiguousDhtQosService = new DhtQosServiceImpl(
+                new DhtQosHandlerImpl(makeAmbiguousDhtHandlerMap()), sem
+        );
+
         try {
             ambiguousDhtQosService.encode(null, Collections.singletonList(
                     new GeneralData(0, new Date(0L), 0, 1)
@@ -89,5 +97,12 @@ public class DhtQosServiceImplTest {
         } catch (ServiceException e) {
             Assert.assertEquals(ServiceExceptionCodes.DHT_QOS_HANDLER_NOT_FOUND, e.getCode());
         }
+    }
+
+    private Map<String, DhtHandler> makeAmbiguousDhtHandlerMap() {
+        Map<String, DhtHandler> map = new HashMap<>();
+        map.put("z", dhtHandler);
+        map.put("a", dhtHandler);
+        return map;
     }
 }

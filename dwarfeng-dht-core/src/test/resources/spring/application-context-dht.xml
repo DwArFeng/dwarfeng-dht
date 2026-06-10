@@ -1,9 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <beans
         xmlns="http://www.springframework.org/schema/beans"
+        xmlns:dht="http://dwarfeng.com/schema/dwarfeng-dht"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.springframework.org/schema/beans
-        http://www.springframework.org/schema/beans/spring-beans.xsd"
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://dwarfeng.com/schema/dwarfeng-dht
+        http://dwarfeng.com/schema/dwarfeng-dht/dwarfeng-dht.xsd"
 >
 
     <!-- 内置 ValueCodec。 -->
@@ -20,67 +23,15 @@
     <bean id="byteArrayValueCodec" class="com.dwarfeng.dht.impl.handler.vc.ByteArrayValueCodec"/>
 
     <!-- 默认测试用 DhtConfig：通道 0=Integer，通道 1=String，通道 2=ByteArray。 -->
-    <bean id="dhtConfig" class="com.dwarfeng.dht.stack.struct.DhtConfig">
-        <constructor-arg>
-            <map>
-                <entry key="0" value-ref="integerValueCodec"/>
-                <entry key="1" value-ref="stringValueCodec"/>
-                <entry key="2" value-ref="byteArrayValueCodec"/>
-            </map>
-        </constructor-arg>
-    </bean>
+    <dht:config>
+        <dht:channel-value-codec channel-id="0" value-codec-ref="integerValueCodec"/>
+        <dht:channel-value-codec channel-id="1" value-codec-ref="stringValueCodec"/>
+        <dht:channel-value-codec channel-id="2" value-codec-ref="byteArrayValueCodec"/>
+    </dht:config>
 
     <!-- DHT 协议处理器。 -->
-    <bean id="dhtHandler" class="com.dwarfeng.dht.impl.handler.DhtHandlerImpl">
-        <constructor-arg ref="dhtConfig"/>
-    </bean>
+    <dht:handler/>
 
-    <!-- 第二个 DHT 协议处理器，用于多处理器路由测试。 -->
-    <bean id="dhtHandlerB" class="com.dwarfeng.dht.impl.handler.DhtHandlerImpl">
-        <constructor-arg ref="dhtConfig"/>
-    </bean>
-
-    <!-- 单处理器 QoS 路由。 -->
-    <bean id="dhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
-        <constructor-arg>
-            <map>
-                <entry key="dhtHandler" value-ref="dhtHandler"/>
-            </map>
-        </constructor-arg>
-    </bean>
-
-    <!-- 空处理器映射 QoS 路由。 -->
-    <bean id="emptyDhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
-        <constructor-arg>
-            <map/>
-        </constructor-arg>
-    </bean>
-
-    <!-- 多处理器 QoS 路由。 -->
-    <bean id="ambiguousDhtQosHandler" class="com.dwarfeng.dht.impl.handler.DhtQosHandlerImpl">
-        <constructor-arg>
-            <map>
-                <entry key="a" value-ref="dhtHandler"/>
-                <entry key="z" value-ref="dhtHandlerB"/>
-            </map>
-        </constructor-arg>
-    </bean>
-
-    <!-- DHT QoS 服务。 -->
-    <bean id="dhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
-        <constructor-arg ref="dhtQosHandler"/>
-        <constructor-arg ref="mapServiceExceptionMapper"/>
-    </bean>
-
-    <!-- 空处理器映射 QoS 服务。 -->
-    <bean id="emptyDhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
-        <constructor-arg ref="emptyDhtQosHandler"/>
-        <constructor-arg ref="mapServiceExceptionMapper"/>
-    </bean>
-
-    <!-- 多处理器 QoS 服务。 -->
-    <bean id="ambiguousDhtQosService" class="com.dwarfeng.dht.impl.service.DhtQosServiceImpl">
-        <constructor-arg ref="ambiguousDhtQosHandler"/>
-        <constructor-arg ref="mapServiceExceptionMapper"/>
-    </bean>
+    <!-- QoS 服务。 -->
+    <dht:qos/>
 </beans>

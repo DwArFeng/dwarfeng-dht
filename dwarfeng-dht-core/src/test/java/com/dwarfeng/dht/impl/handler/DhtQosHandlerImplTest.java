@@ -4,6 +4,7 @@ import com.dwarfeng.dht.stack.bean.dto.GeneralData;
 import com.dwarfeng.dht.stack.exception.AmbiguousDhtHandlerException;
 import com.dwarfeng.dht.stack.exception.DhtHandlerNotFoundException;
 import com.dwarfeng.dht.stack.exception.NoDhtHandlerPresentException;
+import com.dwarfeng.dht.stack.handler.DhtHandler;
 import com.dwarfeng.dht.stack.handler.DhtQosHandler;
 import com.dwarfeng.dht.stack.struct.Data;
 import com.dwarfeng.subgrade.stack.exception.HandlerException;
@@ -11,14 +12,10 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * DHT QoS 处理器实现测试。
@@ -30,25 +27,26 @@ import java.util.List;
 @ContextConfiguration(locations = "classpath:spring/application-context*.xml")
 public class DhtQosHandlerImplTest {
 
+    @SuppressWarnings({"SpringJavaInjectionPointsAutowiringInspection", "RedundantSuppression"})
     @Autowired
     private DhtQosHandler dhtQosHandler;
 
+    @SuppressWarnings({"SpringJavaInjectionPointsAutowiringInspection", "RedundantSuppression"})
     @Autowired
-    @Qualifier("emptyDhtQosHandler")
-    private DhtQosHandler emptyDhtQosHandler;
-
-    @Autowired
-    @Qualifier("ambiguousDhtQosHandler")
-    private DhtQosHandler ambiguousDhtQosHandler;
+    private DhtHandler dhtHandler;
 
     @Test
     public void testEmptyMapListHandlerNames() throws HandlerException {
+        DhtQosHandler emptyDhtQosHandler = new DhtQosHandlerImpl(Collections.emptyMap());
+
         List<String> names = emptyDhtQosHandler.listHandlerNames();
         Assert.assertTrue(names.isEmpty());
     }
 
     @Test
     public void testEmptyMapThrowsNoHandlerPresent() throws HandlerException {
+        DhtQosHandler emptyDhtQosHandler = new DhtQosHandlerImpl(Collections.emptyMap());
+
         try {
             emptyDhtQosHandler.encode(null, new ArrayList<>());
             Assert.fail();
@@ -70,6 +68,8 @@ public class DhtQosHandlerImplTest {
 
     @Test(expected = AmbiguousDhtHandlerException.class)
     public void testNullHandlerNameWithMultipleHandlers() throws HandlerException {
+        DhtQosHandler ambiguousDhtQosHandler = new DhtQosHandlerImpl(makeAmbiguousDhtHandlerMap());
+
         ambiguousDhtQosHandler.encode(null, Collections.singletonList(
                 new GeneralData(0, new Date(0L), 0, 1)
         ));
@@ -84,6 +84,8 @@ public class DhtQosHandlerImplTest {
 
     @Test
     public void testListHandlerNamesSortedAndUnmodifiable() throws HandlerException {
+        DhtQosHandler ambiguousDhtQosHandler = new DhtQosHandlerImpl(makeAmbiguousDhtHandlerMap());
+
         List<String> names = ambiguousDhtQosHandler.listHandlerNames();
         Assert.assertEquals(2, names.size());
         Assert.assertEquals("a", names.get(0));
@@ -104,5 +106,12 @@ public class DhtQosHandlerImplTest {
         List<Data> decoded = dhtQosHandler.decode("dhtHandler", encoded);
 
         Assert.assertEquals("payload", decoded.get(0).getValue());
+    }
+
+    private Map<String, DhtHandler> makeAmbiguousDhtHandlerMap() {
+        Map<String, DhtHandler> map = new HashMap<>();
+        map.put("z", dhtHandler);
+        map.put("a", dhtHandler);
+        return map;
     }
 }
