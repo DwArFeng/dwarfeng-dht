@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans
+        xmlns="http://www.springframework.org/schema/beans"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd"
+>
+
+    <!-- 内置 ValueCodec。 -->
+    <bean id="byteValueCodec" class="com.dwarfeng.dht.impl.handler.vc.ByteValueCodec"/>
+    <bean id="shortValueCodec" class="com.dwarfeng.dht.impl.handler.vc.ShortValueCodec"/>
+    <bean id="integerValueCodec" class="com.dwarfeng.dht.impl.handler.vc.IntegerValueCodec"/>
+    <bean id="longValueCodec" class="com.dwarfeng.dht.impl.handler.vc.LongValueCodec"/>
+    <bean id="floatValueCodec" class="com.dwarfeng.dht.impl.handler.vc.FloatValueCodec"/>
+    <bean id="doubleValueCodec" class="com.dwarfeng.dht.impl.handler.vc.DoubleValueCodec"/>
+    <bean id="booleanValueCodec" class="com.dwarfeng.dht.impl.handler.vc.BooleanValueCodec"/>
+    <bean id="stringValueCodec" class="com.dwarfeng.dht.impl.handler.vc.StringValueCodec"/>
+    <bean id="characterValueCodec" class="com.dwarfeng.dht.impl.handler.vc.CharacterValueCodec"/>
+    <bean id="dateValueCodec" class="com.dwarfeng.dht.impl.handler.vc.DateValueCodec"/>
+    <bean id="byteArrayValueCodec" class="com.dwarfeng.dht.impl.handler.vc.ByteArrayValueCodec"/>
+
+    <!-- 默认测试用 DhtConfig：通道 0=Integer，通道 1=String，通道 2=ByteArray。 -->
+    <bean id="dhtConfig" class="com.dwarfeng.dht.stack.struct.DhtConfig">
+        <constructor-arg>
+            <map>
+                <entry key="0" value-ref="integerValueCodec"/>
+                <entry key="1" value-ref="stringValueCodec"/>
+                <entry key="2" value-ref="byteArrayValueCodec"/>
+            </map>
+        </constructor-arg>
+    </bean>
+
+    <!-- DHT 协议处理器。 -->
+    <bean id="dhtHandler" class="com.dwarfeng.dht.impl.handler.DhtHandlerImpl">
+        <constructor-arg ref="dhtConfig"/>
+    </bean>
+</beans>
