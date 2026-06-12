@@ -4,6 +4,9 @@
 
 ### 功能构建
 
+- 新增 spring-telqos 框架集成指令。
+  - com.dwarfeng.dht.api.integration.springtelqos.DhtCommand。
+
 - 项目机制实现。
   - 实现配置机制。
   - 实现 QoS 服务机制。
